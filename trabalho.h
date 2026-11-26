@@ -1,9 +1,5 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include<string.h>
-
-//cabeçalho
-//structs aq
+#ifndef TRABALHO_H
+#define TRABALHO_H
 
 typedef struct usuario
 {
@@ -64,11 +60,11 @@ typedef struct listusuarios
 }lUsers;
 
 
-#ifndef TRABALHO_H
-#define TRABALHO_H
+// FUNÇÕES DE CONVERSÃO E ENTRADA
+void paraMaiusculo(char *str);
+void GetM(char *c, int tam);
 
 // FUNÇÕES DE MENU
-void paraMaiusculo(char *str);
 void menu(tLivros *TL, lUsers *LU, lLivros *LL);
 void cadastro(tLivros *TL, lUsers *U, lLivros *L);
 void consulta(tLivros *TL, lUsers *LU, lLivros *LL);
@@ -79,29 +75,29 @@ void devolver(tLivros *TL);
 void estatisticas(lUsers *LU, lLivros *LL);
 void sair(tLivros *TL, lUsers *LU, lLivros *LL);
 
-// CONSTRUÇÃO DE NÓS E LISTAS
-Usuario setUser(char email[30], char nome[50]);
+// FUNÇÕES DE CRIAÇÃO
+Usuario setUser(char email[255], char nome[50]);
 Livro setLivro(char title[50], char autor[50], int ano, lLivros *L);
 
 nLivros *setNodeL(Livro L);
 nUser *setNodeU(Usuario U);
 TNLivros *setNodeTL(int id, nLivros *endereco);
 
+// FUNÇÕES DE INICIALIZAÇÃO
 void initLlivros(lLivros *l);
 void initlUser(lUsers *u);
 void initTlivros(tLivros *t);
 
+// FUNÇÕES DE INSERÇÃO
 void addNodeLL(lLivros *LL, nLivros *l);
 void addNodeU(lUsers *LU, nUser *User);
 
-// AVL
+// FUNÇÕES DA AVL
 int depthSubTree(TNLivros *root);
-
 TNLivros *ll(TNLivros *root);
 TNLivros *rr(TNLivros *root);
 TNLivros *lr(TNLivros *root);
 TNLivros *rl(TNLivros *root);
-
 TNLivros *balanceCheck(TNLivros *root);
 TNLivros *insertNodeR(TNLivros *root, TNLivros *n);
 
@@ -112,14 +108,12 @@ nUser *findEmail(nUser *U, char email[255]);
 void findNome(nUser *U, char nome[50]);
 void findLporU(nLivros *L, char email[255]);
 
-void GetM(char *c, int tam);
-
-// LIBERAÇÃO DE MEMÓRIA
+// FUNÇÕES DE LIBERAÇÃO DE MEMÓRIA
 void freeMemoryLL(nLivros *l);
 void freeMemoryLU(nUser *u);
 void freeMemoryTL(TNLivros *l);
 
-// EXCLUSÃO
+// FUNÇÕES DE EXCLUSÃO
 void delNodeLU(lUsers *s, nUser *U);
 void delNodeLL(lLivros *s, int id);
 void delNodeTL(tLivros *n, int v);
@@ -127,21 +121,3 @@ void delNodeTL(tLivros *n, int v);
 #endif
 
 
-int main()
-{
-
-    tLivros *TL =(tLivros *)malloc(sizeof(tLivros));
-    lUsers *LU =(lUsers *)malloc(sizeof(lUsers));
-    lLivros *LL = (lLivros *)malloc(sizeof(lLivros));
-    initLlivros(LL);
-    initlUser(LU);
-    initTlivros(TL);
-
-    while(1){
-        menu(TL,LU,LL);
-    }
-    
-
-
-    return 0;
-}

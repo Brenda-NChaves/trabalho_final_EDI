@@ -4,8 +4,8 @@
 #include <ctype.h>
 #include "trabalho.h"
 
-//funções implementadas aq
 //essa primeira foi gerada com IA porque queria deixar as informações digitadas pelo usuário todos com letra maiúscula para facilitar a busca, mas o toupper é meio chatinho de usar, já que ele faz isso byte por byte, mas letras com acento e ç ocupam dois bytes, então pedi para o gpt fazer essa parte, mas só foi isso que ela fez
+//Ela não cobre todos os casos possíveis, mas para esse projeto, é o suficiente
 
 void paraMaiusculo(char *str)
 {
@@ -51,7 +51,9 @@ void paraMaiusculo(char *str)
 
 void menu(tLivros *TL,lUsers *LU, lLivros *LL)
 {
-    int n;
+    int n,continua=1;
+
+    while(continua){
     printf("1.Cadasto\n2.Consulta\n3.Atualização\n4.Exclusão\n5.Empréstimo\n6.Devolução\n7.Exibir estatísticas\n0.Sair\n");
     scanf("%d",&n);
 
@@ -80,11 +82,12 @@ void menu(tLivros *TL,lUsers *LU, lLivros *LL)
         break;
     case 0:
         sair(TL,LU,LL);
-        return;
-    
+        continua=0;
+        break;
     default:
         printf("Opção inválida, tente novamente\n\n");
     }
+}
 }
 
 void cadastro(tLivros *TL, lUsers *U, lLivros *L)
@@ -128,7 +131,7 @@ void cadastro(tLivros *TL, lUsers *U, lLivros *L)
         
         if (findEmail(U->fisrt,email)!=NULL)
         {
-            printf("Email já cadastrado\n");
+            printf("Email já cadastrado\n\n");
             break;
         }
 
@@ -187,6 +190,7 @@ void consulta(tLivros *TL,lUsers *LU,lLivros *LL)
         case 2:
             {
                 char autor [50];
+                printf("Autor: ");
                 GetM(autor,50);
 
                 findAutor(LL->first,autor);
@@ -243,6 +247,11 @@ void consulta(tLivros *TL,lUsers *LU,lLivros *LL)
     {
         printf("Email do usuário que deseja ver os empréstimos: ");
         GetM(email,255);
+        if (findEmail(LU->fisrt,email)==NULL)
+        {
+            printf("Usuário não cadastrado\n\n");
+            break;
+        }
         findLporU(LL->first,email);
         break;
     }
@@ -344,8 +353,14 @@ void excluir(tLivros *TL,lUsers *LU,lLivros *LL)
         getchar();
         nLivros *L = findID(TL->root,id);
         if (L==NULL) return;
+        if (L->info.status == 1)
+        {
+            printf("Esse livro precisa ser devolvido antes de ser excluído\n\n");
+            return;
+        }
         
         delNodeTL(TL,id);
+        
         delNodeLL(LL,id);
         printf("Exclusão realizada com sucesso\n\n");
     }
@@ -457,7 +472,7 @@ void estatisticas(lUsers *LU,lLivros *LL)
         }
         if (maior==0)
         {
-            printf("Nenhum livro foi emprestado\n");
+            printf("Nenhum empréstimo registrado\n");
             return;
         }
         auxl = LL->first;
@@ -478,7 +493,7 @@ void estatisticas(lUsers *LU,lLivros *LL)
             }
             if (maior==0)
             {
-                printf("Nenhum livro emprestado no momento\n");
+                printf("Nenhum empréstimo registrado\n\n");
                 return;
             }
             auxu = LU->fisrt;
@@ -536,7 +551,7 @@ void sair(tLivros *TL, lUsers *LU, lLivros *LL)
 //FIM DAS FUNÇÕES MENU
 
 //FUNÇÕES PARA CONSTRUIR OS NÓS E LISTAS
-Usuario setUser(char email[30],char nome[50])
+Usuario setUser(char email[255],char nome[50])
 {
     Usuario u;
     strcpy(u.email,email);
@@ -552,7 +567,7 @@ Livro setLivro(char title[50], char autor[50],int ano, lLivros *L)
     strcpy(l.autor,autor);
     l.email[0]='\0';
     l.ano = ano;
-    l.id = L->qtelemTotal;
+    l.id = L->qtelemTotal+1;
     l.status = 0;
     l.emp=0;
 
@@ -799,7 +814,7 @@ void findNome (nUser *U, char nome[50])
         if (strcmp(aux->info.nome,nome)==0)
         {
             flag = 1;
-            printf("Nome: %s\nEmail: %s\n",aux->info.nome,aux->info.email);
+            printf("Nome: %s\nEmail: %s\n\n",aux->info.nome,aux->info.email);
         }
     }
     if (flag==0) printf("Usuário não cadastrado\n\n");
@@ -917,6 +932,7 @@ void delNodeLL (lLivros *s, int id )
 	}
 }
 //excluiu da arvore:
+// ///////////OBSERVAÇÃO IMPORTANTE: a exclusão sendo feita do jeito que eu fiz pode acabar comprometendo o balanceamento da AVL, visto que não faço a checagem depois de excluir os nós, o ideal seria a função virar recursiva e ir checando os balanceamentos, mas acabei achando um tanto complexo e preferi deixar como está 
 void delNodeTL (tLivros *n, int v)
 {
 	if(n->root==NULL) return;
@@ -979,6 +995,7 @@ void delNodeTL (tLivros *n, int v)
 			if (aux2->id<=parent2->id) parent2->left=NULL;
 			else					parent2->right=NULL;
 			aux->id=aux2->id;
+            aux->endereco=aux2->endereco;
 			free(aux2);
 			return;
 		}
@@ -986,6 +1003,7 @@ void delNodeTL (tLivros *n, int v)
 		if (parent2==aux)
 		{
 			aux->id=aux2->id;
+            aux->endereco=aux2->endereco;
 			aux->right=aux2->right;
 			free(aux2);
 			return;
@@ -994,6 +1012,7 @@ void delNodeTL (tLivros *n, int v)
 		else
 		{
 			aux->id=aux2->id;
+            aux->endereco=aux2->endereco;
 			parent2->left=aux2->right;
 			free(aux2);
 			return;
